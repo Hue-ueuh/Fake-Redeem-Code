@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- AAPKA VERIFICATION TAG -->
+    <meta name="0230d71359aee276e1a2afd6f1c6399f70f095c1" content="0230d71359aee276e1a2afd6f1c6399f70f095c1" />
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PhonePe</title>
+    <style>
+        :root {
+            --pp-green: #1a893e;
+            --pp-purple: #5f259f;
+            --pp-light-purple: #f3ebff;
+            --pp-black: #212121;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            overflow-x: hidden;
+        }
+
+        /* --- Setup Screen --- */
+        #setup-screen {
+            width: 100%; max-width: 420px; padding: 50px 25px;
+            background: white; min-height: 100vh; text-align: center;
+        }
+        .setup-header { color: var(--pp-purple); font-size: 24px; font-weight: 800; margin-bottom: 40px; }
+        input {
+            width: 100%; padding: 16px; border: 1.5px solid #eee; border-radius: 14px;
+            font-size: 16px; margin-bottom: 15px; outline: none; background: #fafafa;
+        }
+        #create-btn {
+            background: var(--pp-purple); color: white; border: none; width: 100%;
+            padding: 16px; border-radius: 30px; font-size: 16px; font-weight: bold; cursor: pointer;
+        }
+        .tg-link { display: inline-block; margin-top: 25px; color: #0088cc; text-decoration: none; font-weight: 600; font-size: 14px; }
+
+        /* --- Processing Screen (For Video Ad Feel) --- */
+        #loading-screen {
+            display: none; width: 100%; max-width: 420px; background: white;
+            min-height: 100vh; text-align: center; padding-top: 150px;
+        }
+        .loader {
+            border: 4px solid #f3f3f3; border-top: 4px solid var(--pp-purple);
+            border-radius: 50%; width: 50px; height: 50px;
+            animation: spin 1s linear infinite; margin: 0 auto 20px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* --- Receipt Screen --- */
+        #receipt-screen {
+            display: none; width: 100%; max-width: 420px;
+            background-color: var(--pp-green); min-height: 100vh;
+            position: relative; padding-bottom: 90px;
+        }
+        .header-area { text-align: center; padding: 45px 20px 25px; color: white; }
+        .check-circle {
+            width: 68px; height: 68px; background: white; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 15px; box-shadow: 0 0 0 10px rgba(255, 255, 255, 0.15);
+        }
+        .success-msg { font-size: 21px; font-weight: 600; }
+        .date-msg { font-size: 13px; opacity: 0.9; margin-top: 5px; }
+
+        .main-card { background: white; margin: 0 16px; border-radius: 22px; padding: 22px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); }
+        .brand-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+        .brand-row img { width: 42px; height: 42px; }
+        .brand-name { font-size: 19px; font-weight: 600; }
+
+        .price-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }
+        .price-text { font-size: 28px; font-weight: 700; }
+        .split-text { color: var(--pp-purple); font-size: 13px; font-weight: 600; text-decoration: underline; }
+
+        .pin-box { background: #2b2b2b; border-radius: 14px; padding: 18px; color: white; }
+        .pin-label { font-size: 10px; color: #b0b0b0; margin-bottom: 8px; letter-spacing: 0.8px; }
+        .pin-val-row { display: flex; justify-content: space-between; align-items: center; font-size: 19px; font-weight: 500; }
+        .copy-btn { padding: 5px; cursor: pointer; }
+
+        .redeem-action {
+            margin-top: 18px; background: transparent; border: 1.5px solid white;
+            color: white; padding: 9px 20px; border-radius: 10px; font-size: 14px;
+            font-weight: 600; display: flex; align-items: center; gap: 10px; width: fit-content;
+        }
+
+        .bottom-actions { background: white; margin-top: 1px; display: flex; padding: 15px 0; border-bottom: 1px solid #f2f2f2; }
+        .action-box { flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--pp-purple); font-weight: 600; font-size: 14px; }
+        .icon-bg { background: var(--pp-light-purple); padding: 8px; border-radius: 12px; display: flex; }
+
+        /* ADSTERRA BOX */
+        .ad-container {
+            margin: 20px 16px; background: #fff; border-radius: 15px; 
+            min-height: 70px; display: flex; justify-content: center; align-items: center; overflow: hidden;
+        }
+
+        .footer-done {
+            position: fixed; bottom: 0; width: 100%; max-width: 420px;
+            background: white; text-align: center; padding: 20px;
+            color: var(--pp-purple); font-weight: 700; font-size: 16px; border-top: 1px solid #eee;
+        }
+
+        #toast {
+            visibility: hidden; background: #333; color: #fff; text-align: center;
+            padding: 12px 24px; position: fixed; bottom: 100px; left: 50%;
+            transform: translateX(-50%); border-radius: 25px; font-size: 14px; z-index: 9999;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Screen 1: Input -->
+    <div id="setup-screen">
+        <div class="setup-header">PhonePe Generator</div>
+        <input type="number" id="inp-amt" placeholder="Amount (e.g. 500)" value="100">
+        <input type="text" id="inp-key" placeholder="Enter Access Key">
+        <button id="create-btn" onclick="startLoading()">CREATE RECEIPT</button>
+        <br>
+        <a href="https://t.me/Gaurav_YT" class="tg-link" target="_blank">Get Key: @Gaurav_YT</a>
+    </div>
+
+    <!-- Screen 2: Processing (Ad Loading) -->
+    <div id="loading-screen">
+        <div class="loader"></div>
+        <p style="color:#555; font-weight:600;">Processing Transaction...</p>
+        <p style="font-size:12px; color:#888; margin-top:8px;">Please wait a moment</p>
+    </div>
+
+    <!-- Screen 3: Final Receipt -->
+    <div id="receipt-screen">
+        <div class="header-area">
+            <div class="check-circle">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#1a893e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </div>
+            <div class="success-msg">Payment Successful</div>
+            <div class="date-msg" id="res-time"></div>
+        </div>
+
+        <div class="main-card">
+            <div class="brand-row">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/d/d0/Google_Play_Arrow_logo.svg" alt="GP">
+                <div class="brand-name">Google Play</div>
+            </div>
+            <div class="price-row">
+                <div class="price-text" id="res-amt">₹100</div>
+                <div class="split-text">Split Expense</div>
+            </div>
+            <div class="pin-box">
+                <div class="pin-label">PIN</div>
+                <div class="pin-val-row">
+                    <span id="res-code">XXXX XXXX XXXX XXXX</span>
+                    <div class="copy-btn" onclick="copyRedeem()">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    </div>
+                </div>
+                <button class="redeem-action">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                    Redeem Now
+                </button>
+            </div>
+        </div>
+
+        <div class="bottom-actions">
+            <div class="action-box"><div class="icon-bg">📄</div> View Details</div>
+            <div style="width:1px; background:#f0f0f0"></div>
+            <div class="action-box"><div class="icon-bg">⚙️</div> Share Receipt</div>
+        </div>
+
+        <!-- ADSTERRA AD AREA -->
+        <div class="ad-container" id="ad-box"></div>
+
+        <div class="footer-done" onclick="location.reload()">DONE</div>
+    </div>
+
+    <div id="toast">Redeem code copied!</div>
+
+    <script>
+        function startLoading() {
+            const amt = document.getElementById('inp-amt').value;
+            const key = document.getElementById('inp-key').value;
+
+            if(!amt) return alert("Amount daalo!");
+            if(key !== "GAURAV") return alert("Wrong Key! @Gaurav_YT se lo.");
+
+            // Show Loading Screen
+            document.getElementById('setup-screen').style.display = 'none';
+            document.getElementById('loading-screen').style.display = 'block';
+
+            // 4 Second ka delay (Realistic feel + Ad loading time)
+            setTimeout(generateFinal, 4000);
+        }
+
+        function generateFinal() {
+            // Set Data
+            document.getElementById('res-amt').innerText = "₹" + document.getElementById('inp-amt').value;
+            
+            const now = new Date();
+            const m = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            let h = now.getHours(), min = now.getMinutes();
+            let ampm = h >= 12 ? 'PM' : 'AM';
+            h = h % 12 || 12;
+            min = min < 10 ? '0' + min : min;
+            document.getElementById('res-time').innerText = `${now.getDate()} ${m[now.getMonth()]} ${now.getFullYear()} at ${h}:${min} ${ampm}`;
+
+            const chars = 'ABCDE1234567890FGHIJKLM';
+            let code = '';
+            for(let i=0; i<16; i++) {
+                if(i>0 && i%4===0) code += ' ';
+                code += chars.charAt(Math.floor(Math.random()*chars.length));
+            }
+            document.getElementById('res-code').innerText = code;
+
+            // Load Adsterra Banner
+            const adBox = document.getElementById('ad-box');
+            window.atOptions = {
+                'key' : '41815b08db0ea0f3d0150c9d0affb6ba',
+                'format' : 'iframe',
+                'height' : 50,
+                'width' : 320,
+                'params' : {}
+            };
+            const s = document.createElement('script');
+            s.type = 'text/javascript';
+            s.src = "//www.highperformanceformat.com/41815b08db0ea0f3d0150c9d0affb6ba/invoke.js";
+            adBox.appendChild(s);
+
+            // Switch Screen
+            document.getElementById('loading-screen').style.display = 'none';
+            document.getElementById('receipt-screen').style.display = 'block';
+            document.body.style.backgroundColor = "var(--pp-green)";
+        }
+
+        function copyRedeem() {
+            const code = document.getElementById('res-code').innerText;
+            const t = document.createElement("textarea");
+            document.body.appendChild(t); t.value = code; t.select(); document.execCommand("copy"); document.body.removeChild(t);
+            const toast = document.getElementById("toast");
+            toast.style.visibility = "visible";
+            setTimeout(() => { toast.style.visibility = "hidden"; }, 2000);
+        }
+    </script>
+</body>
+</html>
